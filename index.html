@@ -3,959 +3,582 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Simulado de Análise Combinatória - EJA Noturno</title>
+    <title>Quiz Interativo: Arranjos e Combinações</title>
     <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
+        :root {
+            --primary: #1a365d;
+            --primary-light: #2c5282;
+            --bg: #f7fafc;
+            --card-bg: #ffffff;
+            --text: #2d3748;
+            --text-muted: #718096;
+            --easy: #2c5282;
+            --medium: #b7791f;
+            --hard: #9b2c2c;
+            --correct: #38a169;
+            --incorrect: #e53e3e;
         }
 
         body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            background-color: #f8fafc;
-            color: #1e293b;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
             line-height: 1.6;
-            padding-bottom: 60px;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
         }
 
         header {
-            background-color: #1e3a8a;
-            color: #ffffff;
-            padding: 24px 16px;
             text-align: center;
-            border-bottom: 4px solid #3b82f6;
-            margin-bottom: 24px;
+            margin-bottom: 30px;
+            border-bottom: 3px solid var(--primary);
+            padding-bottom: 20px;
         }
 
         header h1 {
-            font-size: 20px;
-            margin-bottom: 8px;
+            color: var(--primary);
+            margin: 0 0 10px 0;
+            font-size: 24pt;
+            text-transform: uppercase;
         }
 
         header p {
-            font-size: 14px;
-            opacity: 0.9;
+            color: var(--text-muted);
+            font-size: 12pt;
+            margin: 0;
+            font-style: italic;
         }
 
-        .sticky-score {
-            position: sticky;
-            top: 0;
-            background-color: #ffffff;
-            z-index: 100;
-            padding: 12px;
-            text-align: center;
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        .instructions {
+            background-color: #ebf8ff;
+            border-left: 4px solid #3182ce;
+            padding: 15px;
+            margin-bottom: 30px;
+            border-radius: 0 8px 8px 0;
+            font-size: 11pt;
+        }
+
+        .difficulty-banner {
+            color: #fff;
+            padding: 6px 16px;
+            font-size: 11pt;
             font-weight: bold;
-            border-bottom: 1px solid #e2e8f0;
-            display: flex;
-            justify-content: space-around;
-            max-width: 650px;
-            margin: 0 auto 20px auto;
-            border-radius: 0 0 8px 8px;
-        }
-
-        .score-box {
-            font-size: 14px;
-        }
-
-        .score-val {
-            color: #1e3a8a;
-            font-size: 16px;
-        }
-
-        main {
-            max-width: 650px;
-            margin: 0 auto;
-            padding: 0 12px;
-        }
-
-        .card {
-            background: #ffffff;
-            border-radius: 8px;
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
-            padding: 18px;
-            margin-bottom: 20px;
-            border: 1px solid #e2e8f0;
-        }
-
-        .question-num {
-            font-size: 12px;
             text-transform: uppercase;
-            color: #64748b;
-            font-weight: bold;
-            margin-bottom: 6px;
+            border-radius: 4px;
+            display: inline-block;
+            margin-bottom: 15px;
+        }
+
+        .easy-banner { background-color: var(--easy); }
+        .medium-banner { background-color: var(--medium); }
+        .hard-banner { background-color: var(--hard); }
+
+        .question-card {
+            background-color: var(--card-bg);
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            padding: 25px;
+            margin-bottom: 25px;
+            border: 1px solid #e2e8f0;
+            transition: transform 0.2s;
+        }
+
+        .question-card:hover {
+            transform: translateY(-2px);
         }
 
         .question-text {
-            font-size: 15px;
+            font-size: 12pt;
             font-weight: 600;
-            margin-bottom: 16px;
+            margin-bottom: 18px;
         }
 
         .options-container {
-            margin-bottom: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
         }
 
         .option-label {
-            display: block;
-            padding: 12px 14px;
-            border: 1px solid #cbd5e1;
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            border: 2px solid #edf2f7;
             border-radius: 6px;
-            margin-bottom: 8px;
             cursor: pointer;
-            font-size: 14px;
             transition: all 0.2s;
+            font-size: 11pt;
         }
 
         .option-label:hover {
-            background-color: #f1f5f9;
+            background-color: #f7fafc;
+            border-color: #cbd5e0;
         }
 
-        .option-label input {
-            margin-right: 10px;
-            transform: scale(1.1);
+        .option-label input[type="radio"] {
+            margin-right: 12px;
+            transform: scale(1.2);
+            accent-color: var(--primary);
         }
 
-        .option-label.selected-option {
-            border-color: #3b82f6;
-            background-color: #eff6ff;
-            font-weight: 500;
+        /* Classes para feedback visual via JavaScript */
+        .option-label.selected {
+            border-color: var(--primary-light);
+            background-color: #ebf8ff;
         }
 
-        .option-label.correct-option {
-            border-color: #15803d !important;
-            background-color: #f0fdf4 !important;
-            color: #15803d;
+        .option-label.correct-answer {
+            background-color: #c6f6d5 !important;
+            border-color: var(--correct) !important;
+            color: #22543d;
             font-weight: bold;
         }
 
-        .option-label.incorrect-option {
-            border-color: #b91c1c !important;
-            background-color: #fef2f2 !important;
-            color: #b91c1c;
+        .option-label.incorrect-answer {
+            background-color: #fed7d7 !important;
+            border-color: var(--incorrect) !important;
+            color: #742a2a;
         }
 
-        .btn-check {
-            background-color: #1e3a8a;
+        .math {
+            font-family: 'Times New Roman', Times, serif;
+            font-style: italic;
+            font-weight: bold;
+        }
+
+        .actions-section {
+            text-align: center;
+            margin: 40px 0;
+        }
+
+        .btn {
+            background-color: var(--primary);
             color: white;
             border: none;
-            padding: 10px 16px;
+            padding: 15px 40px;
+            font-size: 13pt;
+            font-weight: bold;
             border-radius: 6px;
             cursor: pointer;
-            width: 100%;
-            font-size: 14px;
-            font-weight: bold;
-            transition: background 0.2s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: background-color 0.2s, transform 0.1s;
         }
 
-        .btn-check:hover {
-            background-color: #1d4ed8;
+        .btn:hover {
+            background-color: var(--primary-light);
         }
 
-        .explanation {
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        #result-card {
             display: none;
-            margin-top: 14px;
-            padding: 12px;
-            background-color: #f8fafc;
-            border-left: 4px solid #64748b;
-            border-radius: 4px;
-            font-size: 13.5px;
-        }
-
-        .explanation-title {
-            font-weight: bold;
-            margin-bottom: 4px;
-            color: #475569;
-        }
-
-        #final-summary {
-            display: none;
-            background-color: #dbeafe;
-            border: 2px solid #3b82f6;
-            padding: 20px;
+            background: linear-gradient(135deg, #1a365d 0%, #2a4365 100%);
+            color: white;
+            padding: 35px;
             border-radius: 8px;
             text-align: center;
             margin-top: 30px;
-            margin-bottom: 30px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
         }
 
-        #final-summary h2 {
-            font-size: 18px;
-            color: #1e3a8a;
-            margin-bottom: 8px;
+        #result-card h2 {
+            margin-top: 0;
+            font-size: 22pt;
         }
 
-        #final-summary p {
-            font-size: 15px;
-            font-weight: 500;
+        .score-display {
+            font-size: 36pt;
+            font-weight: 800;
+            margin: 20px 0;
+            color: #63b3ed;
+        }
+
+        .feedback-text {
+            font-size: 13pt;
         }
     </style>
 </head>
 <body>
 
+<div class="container">
     <header>
-        <h1>Simulado Prático: Análise Combinatória</h1>
-        <p>Nível Fácil — Especial para Concursos (Turmas EJA Noturno)</p>
+        <h1>Colégio Estadual Prisco Viana</h1>
+        <p>Quiz de Matemática — Análise Combinatória (Arranjos e Combinações)</p>
     </header>
 
-    <div class="sticky-score">
-        <div class="score-box">Respondidas: <span id="score-answered" class="score-val">0</span> / 20</div>
-        <div class="score-box">Acertos: <span id="score-correct" class="score-val">0</span></div>
+    <div class="instructions">
+        <strong>Instruções do Quiz Interativo:</strong> Selecione uma alternativa para cada uma das 20 questões abaixo. Ao finalizar todas as respostas, clique no botão <strong>"Enviar e Corrigir Respostas"</strong> no final da página para calcular sua nota e visualizar o gabarito dinâmico em tempo real.
     </div>
 
-    <main>
+    <form id="quiz-form">
+        <!-- NÍVEL FÁCIL -->
+        <!-- Q1 -->
+        <div class="question-card" data-correct="c">
+            <span class="difficulty-banner easy-banner">Nível Fácil</span>
+            <div class="question-text">1. Um técnico de futebol possui 5 atletas aptos a cobrar penalidades máximas. Ele precisa escolher, entre eles, o 1º e o 2º cobrador oficial do time. De quantas maneiras distintas essa escolha pode ser feita?</div>
+            <div class="options-container">
+                <label class="option-label"><input type="radio" name="q1" value="a"> a) 10 maneiras.</label>
+                <label class="option-label"><input type="radio" name="q1" value="b"> b) 15 maneiras.</label>
+                <label class="option-label"><input type="radio" name="q1" value="c"> c) 20 maneiras.</label>
+                <label class="option-label"><input type="radio" name="q1" value="d"> d) 25 maneiras.</label>
+                <label class="option-label"><input type="radio" name="q1" value="e"> e) 120 maneiras.</label>
+            </div>
+        </div>
 
-        <div class="card" id="card-1">
-            <div class="question-num">Questão 1</div>
-            <div class="question-text">Um estudante do EJA tem 3 calças e 4 camisas diferentes para escolher. De quantas maneiras diferentes ele pode se vestir escolhendo uma calça e uma camisa?</div>
+        <!-- Q2 -->
+        <div class="question-card" data-correct="b">
+            <span class="difficulty-banner easy-banner">Nível Fácil</span>
+            <div class="question-text">2. Uma sorveteria oferece 8 sabores diferentes de sorvete. Um cliente deseja montar uma taça com exatamente 3 sabores distintos, sem se importar com a ordem em que serão colocados. Quantas combinações diferentes de sabores esse cliente pode escolher?</div>
             <div class="options-container">
-    
-                <label class="option-label">
-                    <input type="radio" name="q1" value="0" onclick="onOptionSelect(this)">
-                    7 maneiras
-                </label>
-        
-                <label class="option-label">
-                    <input type="radio" name="q1" value="1" onclick="onOptionSelect(this)">
-                    10 maneiras
-                </label>
-        
-                <label class="option-label">
-                    <input type="radio" name="q1" value="2" onclick="onOptionSelect(this)">
-                    12 maneiras
-                </label>
-        
-                <label class="option-label">
-                    <input type="radio" name="q1" value="3" onclick="onOptionSelect(this)">
-                    15 maneiras
-                </label>
-        
-            </div>
-            <button class="btn-check" id="btn-1" onclick="checkAnswer(1, 2)">Verificar Resposta</button>
-            <div class="explanation" id="explanation-1">
-                <div class="explanation-title">💡 Resolução Comentada:</div>
-                <p>Pelo Princípio Fundamental da Contagem (Multiplicação), basta multiplicar o número de opções de calças pelo número de opções de camisas: 3 &times; 4 = 12 maneiras diferentes.</p>
+                <label class="option-label"><input type="radio" name="q2" value="a"> a) 24 combinações.</label>
+                <label class="option-label"><input type="radio" name="q2" value="b"> b) 56 combinações.</label>
+                <label class="option-label"><input type="radio" name="q2" value="c"> c) 112 combinações.</label>
+                <label class="option-label"><input type="radio" name="q2" value="d"> d) 336 combinações.</label>
+                <label class="option-label"><input type="radio" name="q2" value="e"> e) 40320 combinações.</label>
             </div>
         </div>
-    
-        <div class="card" id="card-2">
-            <div class="question-num">Questão 2</div>
-            <div class="question-text">No refeitório da escola, o combo de lanche oferece 2 tipos de sanduíche, 3 sabores de suco e 2 tipos de sobremesa. Quantas combinações diferentes de combo podem ser montadas escolhendo um item de cada?</div>
-            <div class="options-container">
-    
-                <label class="option-label">
-                    <input type="radio" name="q2" value="0" onclick="onOptionSelect(this)">
-                    7 opções
-                </label>
-        
-                <label class="option-label">
-                    <input type="radio" name="q2" value="1" onclick="onOptionSelect(this)">
-                    10 opções
-                </label>
-        
-                <label class="option-label">
-                    <input type="radio" name="q2" value="2" onclick="onOptionSelect(this)">
-                    12 opções
-                </label>
-        
-                <label class="option-label">
-                    <input type="radio" name="q2" value="3" onclick="onOptionSelect(this)">
-                    6 opções
-                </label>
-        
-            </div>
-            <button class="btn-check" id="btn-2" onclick="checkAnswer(2, 2)">Verificar Resposta</button>
-            <div class="explanation" id="explanation-2">
-                <div class="explanation-title">💡 Resolução Comentada:</div>
-                <p>Multiplicamos todas as possibilidades de escolha: 2 sanduíches &times; 3 sucos &times; 2 sobremesas = 12 combinações possíveis.</p>
-            </div>
-        </div>
-    
-        <div class="card" id="card-3">
-            <div class="question-num">Questão 3</div>
-            <div class="question-text">Uma motocicleta terá uma placa fictícia iniciada com as letras 'EJ' seguidas por 3 algarismos distintos formados apenas pelos números 1, 2 e 3. Quantas placas diferentes com essa característica podem ser criadas?</div>
-            <div class="options-container">
-    
-                <label class="option-label">
-                    <input type="radio" name="q3" value="0" onclick="onOptionSelect(this)">
-                    3 placas
-                </label>
-        
-                <label class="option-label">
-                    <input type="radio" name="q3" value="1" onclick="onOptionSelect(this)">
-                    6 placas
-                </label>
-        
-                <label class="option-label">
-                    <input type="radio" name="q3" value="2" onclick="onOptionSelect(this)">
-                    9 placas
-                </label>
-        
-                <label class="option-label">
-                    <input type="radio" name="q3" value="3" onclick="onOptionSelect(this)">
-                    27 placas
-                </label>
-        
-            </div>
-            <button class="btn-check" id="btn-3" onclick="checkAnswer(3, 1)">Verificar Resposta</button>
-            <div class="explanation" id="explanation-3">
-                <div class="explanation-title">💡 Resolução Comentada:</div>
-                <p>Como os algarismos devem ser distintos (sem repetição), temos 3 opções para o primeiro espaço, 2 opções para o segundo e 1 para o terceiro: 3 &times; 2 &times; 1 = 6 placas.</p>
-            </div>
-        </div>
-    
-        <div class="card" id="card-4">
-            <div class="question-num">Questão 4</div>
-            <div class="question-text">Para criar uma senha de segurança de 3 dígitos diferentes usando os números 5, 6 e 7, quantas opções um usuário tem?</div>
-            <div class="options-container">
-    
-                <label class="option-label">
-                    <input type="radio" name="q4" value="0" onclick="onOptionSelect(this)">
-                    3 opções
-                </label>
-        
-                <label class="option-label">
-                    <input type="radio" name="q4" value="1" onclick="onOptionSelect(this)">
-                    6 opções
-                </label>
-        
-                <label class="option-label">
-                    <input type="radio" name="q4" value="2" onclick="onOptionSelect(this)">
-                    9 opções
-                </label>
-        
-                <label class="option-label">
-                    <input type="radio" name="q4" value="3" onclick="onOptionSelect(this)">
-                    27 opções
-                </label>
-        
-            </div>
-            <button class="btn-check" id="btn-4" onclick="checkAnswer(4, 1)">Verificar Resposta</button>
-            <div class="explanation" id="explanation-4">
-                <div class="explanation-title">💡 Resolução Comentada:</div>
-                <p>Como a ordem importa e os elementos são distintos, calculamos a permutação das 3 opções de números: 3! = 3 &times; 2 &times; 1 = 6 opções.</p>
-            </div>
-        </div>
-    
-        <div class="card" id="card-5">
-            <div class="question-num">Questão 5</div>
-            <div class="question-text">Para viajar de uma cidade A até uma cidade C, é preciso obrigatoriamente passar pela cidade B. Sabendo que existem 2 caminhos da cidade A para B, e 5 caminhos de B para C, de quantas maneiras pode-se fazer essa viagem completa?</div>
-            <div class="options-container">
-    
-                <label class="option-label">
-                    <input type="radio" name="q5" value="0" onclick="onOptionSelect(this)">
-                    7 maneiras
-                </label>
-        
-                <label class="option-label">
-                    <input type="radio" name="q5" value="1" onclick="onOptionSelect(this)">
-                    10 maneiras
-                </label>
-        
-                <label class="option-label">
-                    <input type="radio" name="q5" value="2" onclick="onOptionSelect(this)">
-                    12 maneiras
-                </label>
-        
-                <label class="option-label">
-                    <input type="radio" name="q5" value="3" onclick="onOptionSelect(this)">
-                    25 maneiras
-                </label>
-        
-            </div>
-            <button class="btn-check" id="btn-5" onclick="checkAnswer(5, 1)">Verificar Resposta</button>
-            <div class="explanation" id="explanation-5">
-                <div class="explanation-title">💡 Resolução Comentada:</div>
-                <p>Aplicando o princípio multiplicativo entre as duas etapas da viagem: 2 &times; 5 = 10 maneiras diferentes.</p>
-            </div>
-        </div>
-    
-        <div class="card" id="card-6">
-            <div class="question-num">Questão 6</div>
-            <div class="question-text">Quantos anagramas (diferentes organizações das letras, com ou sem sentido) podemos formar mudando as posições das letras da palavra 'REI'?</div>
-            <div class="options-container">
-    
-                <label class="option-label">
-                    <input type="radio" name="q6" value="0" onclick="onOptionSelect(this)">
-                    3 anagramas
-                </label>
-        
-                <label class="option-label">
-                    <input type="radio" name="q6" value="1" onclick="onOptionSelect(this)">
-                    6 anagramas
-                </label>
-        
-                <label class="option-label">
-                    <input type="radio" name="q6" value="2" onclick="onOptionSelect(this)">
-                    9 anagramas
-                </label>
-        
-                <label class="option-label">
-                    <input type="radio" name="q6" value="3" onclick="onOptionSelect(this)">
-                    12 anagramas
-                </label>
-        
-            </div>
-            <button class="btn-check" id="btn-6" onclick="checkAnswer(6, 1)">Verificar Resposta</button>
-            <div class="explanation" id="explanation-6">
-                <div class="explanation-title">💡 Resolução Comentada:</div>
-                <p>A palavra REI possui 3 letras distintas. O número de anagramas é a permutação de 3: 3! = 3 &times; 2 &times; 1 = 6 anagramas.</p>
-            </div>
-        </div>
-    
-        <div class="card" id="card-7">
-            <div class="question-num">Questão 7</div>
-            <div class="question-text">Quatro alunos do noturno chegaram juntos na secretaria e vão formar uma fila. De quantas maneiras diferentes eles podem se organizar nessa fila?</div>
-            <div class="options-container">
-    
-                <label class="option-label">
-                    <input type="radio" name="q7" value="0" onclick="onOptionSelect(this)">
-                    4 maneiras
-                </label>
-        
-                <label class="option-label">
-                    <input type="radio" name="q7" value="1" onclick="onOptionSelect(this)">
-                    12 maneiras
-                </label>
-        
-                <label class="option-label">
-                    <input type="radio" name="q7" value="2" onclick="onOptionSelect(this)">
-                    16 maneiras
-                </label>
-        
-                <label class="option-label">
-                    <input type="radio" name="q7" value="3" onclick="onOptionSelect(this)">
-                    24 maneiras
-                </label>
-        
-            </div>
-            <button class="btn-check" id="btn-7" onclick="checkAnswer(7, 3)">Verificar Resposta</button>
-            <div class="explanation" id="explanation-7">
-                <div class="explanation-title">💡 Resolução Comentada:</div>
-                <p>Como todos os 4 alunos mudarão de posição entre si na fila, usamos a permutação simples de 4 elementos: 4! = 4 &times; 3 &times; 2 &times; 1 = 24 maneiras.</p>
-            </div>
-        </div>
-    
-        <div class="card" id="card-8">
-            <div class="question-num">Questão 8</div>
-            <div class="question-text">Um professor quer organizar 5 livros diferentes de conteúdos do EJA lado a lado em uma prateleira. De quantas formas distintas ele pode fazer isso?</div>
-            <div class="options-container">
-    
-                <label class="option-label">
-                    <input type="radio" name="q8" value="0" onclick="onOptionSelect(this)">
-                    5 formas
-                </label>
-        
-                <label class="option-label">
-                    <input type="radio" name="q8" value="1" onclick="onOptionSelect(this)">
-                    25 formas
-                </label>
-        
-                <label class="option-label">
-                    <input type="radio" name="q8" value="2" onclick="onOptionSelect(this)">
-                    60 formas
-                </label>
-        
-                <label class="option-label">
-                    <input type="radio" name="q8" value="3" onclick="onOptionSelect(this)">
-                    120 formas
-                </label>
-        
-            </div>
-            <button class="btn-check" id="btn-8" onclick="checkAnswer(8, 3)">Verificar Resposta</button>
-            <div class="explanation" id="explanation-8">
-                <div class="explanation-title">💡 Resolução Comentada:</div>
-                <p>Trata-se de uma permutação de 5 elementos: 5! = 5 &times; 4 &times; 3 &times; 2 &times; 1 = 120 formas distintas.</p>
-            </div>
-        </div>
-    
-        <div class="card" id="card-9">
-            <div class="question-num">Questão 9</div>
-            <div class="question-text">Quantos anagramas podemos formar utilizando de todas as maneiras as letras da palavra 'LUA'?</div>
-            <div class="options-container">
-    
-                <label class="option-label">
-                    <input type="radio" name="q9" value="0" onclick="onOptionSelect(this)">
-                    3 anagramas
-                </label>
-        
-                <label class="option-label">
-                    <input type="radio" name="q9" value="1" onclick="onOptionSelect(this)">
-                    4 anagramas
-                </label>
-        
-                <label class="option-label">
-                    <input type="radio" name="q9" value="2" onclick="onOptionSelect(this)">
-                    6 anagramas
-                </label>
-        
-                <label class="option-label">
-                    <input type="radio" name="q9" value="3" onclick="onOptionSelect(this)">
-                    9 anagramas
-                </label>
-        
-            </div>
-            <button class="btn-check" id="btn-9" onclick="checkAnswer(9, 2)">Verificar Resposta</button>
-            <div class="explanation" id="explanation-9">
-                <div class="explanation-title">💡 Resolução Comentada:</div>
-                <p>A palavra LUA tem 3 letras distintas. Logo, trocando suas posições temos 3! = 3 &times; 2 &times; 1 = 6 combinações ou anagramas.</p>
-            </div>
-        </div>
-    
-        <div class="card" id="card-10">
-            <div class="question-num">Questão 10</div>
-            <div class="question-text">Três amigos do EJA vão ao cinema e encontram 3 cadeiras vazias alinhadas lado a lado. De quantas maneiras diferentes eles podem se sentar nesses lugares?</div>
-            <div class="options-container">
-    
-                <label class="option-label">
-                    <input type="radio" name="q10" value="0" onclick="onOptionSelect(this)">
-                    3 maneiras
-                </label>
-        
-                <label class="option-label">
-                    <input type="radio" name="q10" value="1" onclick="onOptionSelect(this)">
-                    6 maneiras
-                </label>
-        
-                <label class="option-label">
-                    <input type="radio" name="q10" value="2" onclick="onOptionSelect(this)">
-                    9 maneiras
-                </label>
-        
-                <label class="option-label">
-                    <input type="radio" name="q10" value="3" onclick="onOptionSelect(this)">
-                    12 maneiras
-                </label>
-        
-            </div>
-            <button class="btn-check" id="btn-10" onclick="checkAnswer(10, 1)">Verificar Resposta</button>
-            <div class="explanation" id="explanation-10">
-                <div class="explanation-title">💡 Resolução Comentada:</div>
-                <p>Permutação simples de 3 pessoas nas 3 cadeiras: 3! = 3 &times; 2 &times; 1 = 6 maneiras.</p>
-            </div>
-        </div>
-    
-        <div class="card" id="card-11">
-            <div class="question-num">Questão 11</div>
-            <div class="question-text">Em uma sala com 5 alunos voluntários, o professor precisa escolher uma comissão de 2 alunos para representar a turma em uma reunião. Quantas comissões diferentes podem ser formadas?</div>
-            <div class="options-container">
-    
-                <label class="option-label">
-                    <input type="radio" name="q11" value="0" onclick="onOptionSelect(this)">
-                    5 comissões
-                </label>
-        
-                <label class="option-label">
-                    <input type="radio" name="q11" value="1" onclick="onOptionSelect(this)">
-                    10 comissões
-                </label>
-        
-                <label class="option-label">
-                    <input type="radio" name="q11" value="2" onclick="onOptionSelect(this)">
-                    20 comissões
-                </label>
-        
-                <label class="option-label">
-                    <input type="radio" name="q11" value="3" onclick="onOptionSelect(this)">
-                    25 comissões
-                </label>
-        
-            </div>
-            <button class="btn-check" id="btn-11" onclick="checkAnswer(11, 1)">Verificar Resposta</button>
-            <div class="explanation" id="explanation-11">
-                <div class="explanation-title">💡 Resolução Comentada:</div>
-                <p>A ordem de escolha não altera a comissão (escolher João e Maria é o mesmo que escolher Maria e João). Usamos a Combinação Simples: C(5,2) = (5 &times; 4) / (2 &times; 1) = 20 / 2 = 10 comissões.</p>
-            </div>
-        </div>
-    
-        <div class="card" id="card-12">
-            <div class="question-num">Questão 12</div>
-            <div class="question-text">Uma sorveteria oferece 5 sabores diferentes de sorvete. Se um cliente deseja escolher uma taça simples contendo exatamente 3 sabores diferentes, quantas combinações distintas ele pode fazer?</div>
-            <div class="options-container">
-    
-                <label class="option-label">
-                    <input type="radio" name="q12" value="0" onclick="onOptionSelect(this)">
-                    10 combinações
-                </label>
-        
-                <label class="option-label">
-                    <input type="radio" name="q12" value="1" onclick="onOptionSelect(this)">
-                    15 combinações
-                </label>
-        
-                <label class="option-label">
-                    <input type="radio" name="q12" value="2" onclick="onOptionSelect(this)">
-                    20 combinações
-                </label>
-        
-                <label class="option-label">
-                    <input type="radio" name="q12" value="3" onclick="onOptionSelect(this)">
-                    60 combinações
-                </label>
-        
-            </div>
-            <button class="btn-check" id="btn-12" onclick="checkAnswer(12, 0)">Verificar Resposta</button>
-            <div class="explanation" id="explanation-12">
-                <div class="explanation-title">💡 Resolução Comentada:</div>
-                <p>Como a ordem dos sabores na taça não importa, calculamos a Combinação de 5 elementos tomados 3 a 3: C(5,3) = (5 &times; 4 &times; 3) / (3 &times; 2 &times; 1) = 60 / 6 = 10 combinações.</p>
-            </div>
-        </div>
-    
-        <div class="card" id="card-13">
-            <div class="question-num">Questão 13</div>
-            <div class="question-text">Uma turma do EJA tem 6 alunos interessados em um projeto de pesquisa. O professor deseja formar duplas entre esses interessados. Quantas duplas diferentes podem ser criadas?</div>
-            <div class="options-container">
-    
-                <label class="option-label">
-                    <input type="radio" name="q13" value="0" onclick="onOptionSelect(this)">
-                    12 duplas
-                </label>
-        
-                <label class="option-label">
-                    <input type="radio" name="q13" value="1" onclick="onOptionSelect(this)">
-                    15 duplas
-                </label>
-        
-                <label class="option-label">
-                    <input type="radio" name="q13" value="2" onclick="onOptionSelect(this)">
-                    30 duplas
-                </label>
-        
-                <label class="option-label">
-                    <input type="radio" name="q13" value="3" onclick="onOptionSelect(this)">
-                    36 duplas
-                </label>
-        
-            </div>
-            <button class="btn-check" id="btn-13" onclick="checkAnswer(13, 1)">Verificar Resposta</button>
-            <div class="explanation" id="explanation-13">
-                <div class="explanation-title">💡 Resolução Comentada:</div>
-                <p>A ordem na dupla não importa. É uma Combinação de 6 elementos tomados 2 a 2: C(6,2) = (6 &times; 5) / (2 &times; 1) = 30 / 2 = 15 duplas.</p>
-            </div>
-        </div>
-    
-        <div class="card" id="card-14">
-            <div class="question-num">Questão 14</div>
-            <div class="question-text">Uma cesta de frutas contém 4 tipos diferentes de frutas. Se você puder escolher exatamente 2 frutas para levar como lanche para o trabalho, quantas opções de escolhas diferentes terá?</div>
-            <div class="options-container">
-    
-                <label class="option-label">
-                    <input type="radio" name="q14" value="0" onclick="onOptionSelect(this)">
-                    4 escolhas
-                </label>
-        
-                <label class="option-label">
-                    <input type="radio" name="q14" value="1" onclick="onOptionSelect(this)">
-                    6 escolhas
-                </label>
-        
-                <label class="option-label">
-                    <input type="radio" name="q14" value="2" onclick="onOptionSelect(this)">
-                    8 escolhas
-                </label>
-        
-                <label class="option-label">
-                    <input type="radio" name="q14" value="3" onclick="onOptionSelect(this)">
-                    12 escolhas
-                </label>
-        
-            </div>
-            <button class="btn-check" id="btn-14" onclick="checkAnswer(14, 1)">Verificar Resposta</button>
-            <div class="explanation" id="explanation-14">
-                <div class="explanation-title">💡 Resolução Comentada:</div>
-                <p>A ordem em que escolhe as duas frutas não importa. Combinação de 4 elementos tomados 2 a 2: C(4,2) = (4 &times; 3) / (2 &times; 1) = 12 / 2 = 6 escolhas.</p>
-            </div>
-        </div>
-    
-        <div class="card" id="card-15">
-            <div class="question-num">Questão 15</div>
-            <div class="question-text">Quatro amigos decidiram montar um grupo de estudos, mas apenas 3 pessoas podem se reunir na biblioteca hoje à noite. Quantos grupos de 3 pessoas diferentes podem ser formados?</div>
-            <div class="options-container">
-    
-                <label class="option-label">
-                    <input type="radio" name="q15" value="0" onclick="onOptionSelect(this)">
-                    4 grupos
-                </label>
-        
-                <label class="option-label">
-                    <input type="radio" name="q15" value="1" onclick="onOptionSelect(this)">
-                    6 grupos
-                </label>
-        
-                <label class="option-label">
-                    <input type="radio" name="q15" value="2" onclick="onOptionSelect(this)">
-                    12 grupos
-                </label>
-        
-                <label class="option-label">
-                    <input type="radio" name="q15" value="3" onclick="onOptionSelect(this)">
-                    24 grupos
-                </label>
-        
-            </div>
-            <button class="btn-check" id="btn-15" onclick="checkAnswer(15, 0)">Verificar Resposta</button>
-            <div class="explanation" id="explanation-15">
-                <div class="explanation-title">💡 Resolução Comentada:</div>
-                <p>A ordem das pessoas no grupo de estudos não altera o grupo. É uma Combinação de 4 elementos tomados 3 a 3: C(4,3) = 4 grupos distintos (basicamente equivale a escolher qual dos 4 amigos ficará de fora a cada vez).</p>
-            </div>
-        </div>
-    
-        <div class="card" id="card-16">
-            <div class="question-num">Questão 16</div>
-            <div class="question-text">Em uma eleição para o Grêmio Estudantil do EJA noturno, há 4 candidatos. De quantas maneiras diferentes podemos eleger um Diretor e um Vice-Diretor, sabendo que o mais votado assume a direção e o segundo a vice-direção?</div>
-            <div class="options-container">
-    
-                <label class="option-label">
-                    <input type="radio" name="q16" value="0" onclick="onOptionSelect(this)">
-                    4 maneiras
-                </label>
-        
-                <label class="option-label">
-                    <input type="radio" name="q16" value="1" onclick="onOptionSelect(this)">
-                    8 maneiras
-                </label>
-        
-                <label class="option-label">
-                    <input type="radio" name="q16" value="2" onclick="onOptionSelect(this)">
-                    12 maneiras
-                </label>
-        
-                <label class="option-label">
-                    <input type="radio" name="q16" value="3" onclick="onOptionSelect(this)">
-                    16 maneiras
-                </label>
-        
-            </div>
-            <button class="btn-check" id="btn-16" onclick="checkAnswer(16, 2)">Verificar Resposta</button>
-            <div class="explanation" id="explanation-16">
-                <div class="explanation-title">💡 Resolução Comentada:</div>
-                <p>Aqui a ordem das pessoas escolhidas importa muito, pois os cargos são diferentes (é um Arranjo). São 4 opções para Diretor e, após escolhido, sobram 3 opções para Vice: 4 &times; 3 = 12 maneiras.</p>
-            </div>
-        </div>
-    
-        <div class="card" id="card-17">
-            <div class="question-num">Questão 17</div>
-            <div class="question-text">Seis atletas disputam uma corrida curta na aula de Educação Física. Sabendo que não há empates, de quantas maneiras diferentes pode ser formado o pódio com o 1º e o 2º colocado?</div>
-            <div class="options-container">
-    
-                <label class="option-label">
-                    <input type="radio" name="q17" value="0" onclick="onOptionSelect(this)">
-                    12 maneiras
-                </label>
-        
-                <label class="option-label">
-                    <input type="radio" name="q17" value="1" onclick="onOptionSelect(this)">
-                    15 maneiras
-                </label>
-        
-                <label class="option-label">
-                    <input type="radio" name="q17" value="2" onclick="onOptionSelect(this)">
-                    30 maneiras
-                </label>
-        
-                <label class="option-label">
-                    <input type="radio" name="q17" value="3" onclick="onOptionSelect(this)">
-                    36 maneiras
-                </label>
-        
-            </div>
-            <button class="btn-check" id="btn-17" onclick="checkAnswer(17, 2)">Verificar Resposta</button>
-            <div class="explanation" id="explanation-17">
-                <div class="explanation-title">💡 Resolução Comentada:</div>
-                <p>A ordem no pódio faz diferença (Arranjo). Temos 6 atletas possíveis para o primeiro lugar e 5 possíveis para o segundo lugar: 6 &times; 5 = 30 maneiras.</p>
-            </div>
-        </div>
-    
-        <div class="card" id="card-18">
-            <div class="question-num">Questão 18</div>
-            <div class="question-text">Quantos números de 2 algarismos diferentes podemos formar utilizando os elementos do conjunto {1, 2, 3, 4, 5}?</div>
-            <div class="options-container">
-    
-                <label class="option-label">
-                    <input type="radio" name="q18" value="0" onclick="onOptionSelect(this)">
-                    10 números
-                </label>
-        
-                <label class="option-label">
-                    <input type="radio" name="q18" value="1" onclick="onOptionSelect(this)">
-                    20 números
-                </label>
-        
-                <label class="option-label">
-                    <input type="radio" name="q18" value="2" onclick="onOptionSelect(this)">
-                    25 números
-                </label>
-        
-                <label class="option-label">
-                    <input type="radio" name="q18" value="3" onclick="onOptionSelect(this)">
-                    15 números
-                </label>
-        
-            </div>
-            <button class="btn-check" id="btn-18" onclick="checkAnswer(18, 1)">Verificar Resposta</button>
-            <div class="explanation" id="explanation-18">
-                <div class="explanation-title">💡 Resolução Comentada:</div>
-                <p>A ordem dos algarismos altera o número (12 é diferente de 21). Temos 5 opções para a casa das dezenas e 4 opções para as unidades: 5 &times; 4 = 20 números.</p>
-            </div>
-        </div>
-    
-        <div class="card" id="card-19">
-            <div class="question-num">Questão 19</div>
-            <div class="question-text">Uma sala de aula do EJA tem 10 alunos matriculados. O professor fará um sorteio de dois cargos: um Líder e um Vice-Líder de classe. De quantas formas distintas essa escolha pode ocorrer?</div>
-            <div class="options-container">
-    
-                <label class="option-label">
-                    <input type="radio" name="q19" value="0" onclick="onOptionSelect(this)">
-                    20 formas
-                </label>
-        
-                <label class="option-label">
-                    <input type="radio" name="q19" value="1" onclick="onOptionSelect(this)">
-                    45 formas
-                </label>
-        
-                <label class="option-label">
-                    <input type="radio" name="q19" value="2" onclick="onOptionSelect(this)">
-                    90 formas
-                </label>
-        
-                <label class="option-label">
-                    <input type="radio" name="q19" value="3" onclick="onOptionSelect(this)">
-                    100 formas
-                </label>
-        
-            </div>
-            <button class="btn-check" id="btn-19" onclick="checkAnswer(19, 2)">Verificar Resposta</button>
-            <div class="explanation" id="explanation-19">
-                <div class="explanation-title">💡 Resolução Comentada:</div>
-                <p>Como os cargos possuem funções distintas, a ordem importa (Arranjo). Temos 10 opções para Líder e 9 opções restantes para Vice-Líder: 10 &times; 9 = 90 formas.</p>
-            </div>
-        </div>
-    
-        <div class="card" id="card-20">
-            <div class="question-num">Questão 20</div>
-            <div class="question-text">Em um sorteio cultural da turma, serão distribuídos 2 prêmios diferentes: um caderno universitário (1º prêmio) e uma garrafa de água térmica (2º prêmio). Se há 5 participantes, de quantas maneiras os prêmios podem ser distribuídos para pessoas diferentes?</div>
-            <div class="options-container">
-    
-                <label class="option-label">
-                    <input type="radio" name="q20" value="0" onclick="onOptionSelect(this)">
-                    10 maneiras
-                </label>
-        
-                <label class="option-label">
-                    <input type="radio" name="q20" value="1" onclick="onOptionSelect(this)">
-                    20 maneiras
-                </label>
-        
-                <label class="option-label">
-                    <input type="radio" name="q20" value="2" onclick="onOptionSelect(this)">
-                    25 maneiras
-                </label>
-        
-                <label class="option-label">
-                    <input type="radio" name="q20" value="3" onclick="onOptionSelect(this)">
-                    5 maneiras
-                </label>
-        
-            </div>
-            <button class="btn-check" id="btn-20" onclick="checkAnswer(20, 1)">Verificar Resposta</button>
-            <div class="explanation" id="explanation-20">
-                <div class="explanation-title">💡 Resolução Comentada:</div>
-                <p>Ganhar o caderno é diferente de ganhar a garrafa, logo a ordem importa. Temos 5 opções de ganhadores para o caderno e 4 opções para a garrafa: 5 &times; 4 = 20 maneiras.</p>
-            </div>
-        </div>
-    
-        <div id="final-summary">
-            <h2>🎉 Simulado Concluído!</h2>
-            <p id="summary-text"></p>
-        </div>
-    </main>
 
-    <script>
-        function onOptionSelect(radio) {
-            const name = radio.name;
-            const radios = document.getElementsByName(name);
-            radios.forEach(r => {
-                if(!r.disabled) {
-                    r.parentElement.classList.remove('selected-option');
-                }
+        <!-- Q3 -->
+        <div class="question-card" data-correct="b">
+            <span class="difficulty-banner easy-banner">Nível Fácil</span>
+            <div class="question-text">3. Em uma empresa, 10 funcionários se candidataram para formar uma comissão de representantes de funcionários. Se a comissão deve ser composta por exatamente 2 membros, quantas comissões diferentes podem ser formadas?</div>
+            <div class="options-container">
+                <label class="option-label"><input type="radio" name="q3" value="a"> a) 20 comissões.</label>
+                <label class="option-label"><input type="radio" name="q3" value="b"> b) 45 comissões.</label>
+                <label class="option-label"><input type="radio" name="q3" value="c"> c) 90 comissões.</label>
+                <label class="option-label"><input type="radio" name="q3" value="d"> d) 100 comissões.</label>
+                <label class="option-label"><input type="radio" name="q3" value="e"> e) 180 comissões.</label>
+            </div>
+        </div>
+
+        <!-- Q4 -->
+        <div class="question-card" data-correct="c">
+            <span class="difficulty-banner easy-banner">Nível Fácil</span>
+            <div class="question-text">4. Quantos números de 3 algarismos distintos podemos formar utilizando exclusivamente os dígitos do conjunto <span class="math">{1, 2, 3, 4, 5, 6}</span>?</div>
+            <div class="options-container">
+                <label class="option-label"><input type="radio" name="q4" value="a"> a) 20 números.</label>
+                <label class="option-label"><input type="radio" name="q4" value="b"> b) 60 números.</label>
+                <label class="option-label"><input type="radio" name="q4" value="c"> c) 120 números.</label>
+                <label class="option-label"><input type="radio" name="q4" value="d"> d) 216 números.</label>
+                <label class="option-label"><input type="radio" name="q4" value="e"> e) 720 números.</label>
+            </div>
+        </div>
+
+        <!-- Q5 -->
+        <div class="question-card" data-correct="b">
+            <span class="difficulty-banner easy-banner">Nível Fácil</span>
+            <div class="question-text">5. Uma biblioteca tem uma prateleira com 7 livros didáticos de matérias diferentes. Um aluno quer levar 4 desses livros emprestados para estudar no final de semana. De quantas formas ele pode selecionar os 4 livros?</div>
+            <div class="options-container">
+                <label class="option-label"><input type="radio" name="q5" value="a"> a) 28 formas.</label>
+                <label class="option-label"><input type="radio" name="q5" value="b"> b) 35 formas.</label>
+                <label class="option-label"><input type="radio" name="q5" value="c"> c) 42 formas.</label>
+                <label class="option-label"><input type="radio" name="q5" value="d"> d) 210 formas.</label>
+                <label class="option-label"><input type="radio" name="q5" value="e"> e) 840 formas.</label>
+            </div>
+        </div>
+
+        <!-- Q6 -->
+        <div class="question-card" data-correct="d">
+            <span class="difficulty-banner easy-banner">Nível Fácil</span>
+            <div class="question-text">6. Oito atletas disputam a final olímpica da prova dos 100 metros rasos. Sabendo que não haverá empates, de quantas maneiras diferentes podem ser distribuídas as medalhas de ouro, prata e bronze?</div>
+            <div class="options-container">
+                <label class="option-label"><input type="radio" name="q6" value="a"> a) 56 maneiras.</label>
+                <label class="option-label"><input type="radio" name="q6" value="b"> b) 112 maneiras.</label>
+                <label class="option-label"><input type="radio" name="q6" value="c"> c) 168 maneiras.</label>
+                <label class="option-label"><input type="radio" name="q6" value="d"> d) 336 maneiras.</label>
+                <label class="option-label"><input type="radio" name="q6" value="e"> e) 512 maneiras.</label>
+            </div>
+        </div>
+
+        <!-- Q7 -->
+        <div class="question-card" data-correct="d">
+            <span class="difficulty-banner easy-banner">Nível Fácil</span>
+            <div class="question-text">7. Quantas senhas de 4 caracteres distintos podem ser criadas utilizando apenas as vogais do nosso alfabeto <span class="math">{A, E, I, O, U}</span>?</div>
+            <div class="options-container">
+                <label class="option-label"><input type="radio" name="q7" value="a"> a) 5 senhas.</label>
+                <label class="option-label"><input type="radio" name="q7" value="b"> b) 20 senhas.</label>
+                <label class="option-label"><input type="radio" name="q7" value="c"> c) 60 senhas.</label>
+                <label class="option-label"><input type="radio" name="q7" value="d"> d) 120 senhas.</label>
+                <label class="option-label"><input type="radio" name="q7" value="e"> e) 625 senhas.</label>
+            </div>
+        </div>
+
+        <!-- NÍVEL MÉDIO -->
+        <!-- Q8 -->
+        <div class="question-card" data-correct="c">
+            <span class="difficulty-banner medium-banner">Nível Médio</span>
+            <div class="question-text">8. Um grupo de estudos é composto por 6 rapazes e 4 moças. Deseja-se formar uma comissão de 4 pessoas para representar o grupo em um congresso. No entanto, exige-se que essa comissão seja formada por exatamente 2 rapazes e 2 moças. Quantas comissões diferentes podem ser organizadas?</div>
+            <div class="options-container">
+                <label class="option-label"><input type="radio" name="q8" value="a"> a) 24 comissões.</label>
+                <label class="option-label"><input type="radio" name="q8" value="b"> b) 45 comissões.</label>
+                <label class="option-label"><input type="radio" name="q8" value="c"> c) 90 comissões.</label>
+                <label class="option-label"><input type="radio" name="q8" value="d"> d) 210 comissões.</label>
+                <label class="option-label"><input type="radio" name="q8" value="e"> e) 360 comissões.</label>
+            </div>
+        </div>
+
+        <!-- Q9 -->
+        <div class="question-card" data-correct="a">
+            <span class="difficulty-banner medium-banner">Nível Médio</span>
+            <div class="question-text">9. Para acessar uma conta bancária via internet, o correntista deve cadastrar uma senha eletrônica composta por 3 letras distintas seguidas de 2 algarismos também distintos. Sabendo que o sistema utiliza apenas as 26 letras do alfabeto e os 10 algarismos de 0 a 9, o total de senhas possíveis é igual a:</div>
+            <div class="options-container">
+                <label class="option-label"><input type="radio" name="q9" value="a"> a) <span class="math">15.600 &times; 90</span></label>
+                <label class="option-label"><input type="radio" name="q9" value="b"> b) <span class="math">2.600 &times; 45</span></label>
+                <label class="option-label"><input type="radio" name="q9" value="c"> c) <span class="math">17.576 &times; 100</span></label>
+                <label class="option-label"><input type="radio" name="q9" value="d"> d) <span class="math">15.600 + 90</span></label>
+                <label class="option-label"><input type="radio" name="q9" value="e"> e) <span class="math">2.600 + 45</span></label>
+            </div>
+        </div>
+
+        <!-- Q10 -->
+        <div class="question-card" data-correct="b">
+            <span class="difficulty-banner medium-banner">Nível Médio</span>
+            <div class="question-text">10. Sobre uma circunferência de papel foram marcados 7 pontos distintos. Unindo-se esses pontos por meio de segmentos de reta, quantos triângulos com vértices nesses pontos indicados podem ser desenhados?</div>
+            <div class="options-container">
+                <label class="option-label"><input type="radio" name="q10" value="a"> a) 21 triângulos.</label>
+                <label class="option-label"><input type="radio" name="q10" value="b"> b) 35 triângulos.</label>
+                <label class="option-label"><input type="radio" name="q10" value="c"> c) 42 triângulos.</label>
+                <label class="option-label"><input type="radio" name="q10" value="d"> d) 84 triângulos.</label>
+                <label class="option-label"><input type="radio" name="q10" value="e) " e) 210 triângulos.</label>
+            </div>
+        </div>
+
+        <!-- Q11 -->
+        <div class="question-card" data-correct="b">
+            <span class="difficulty-banner medium-banner">Nível Médio</span>
+            <div class="question-text">11. Uma empresa possui 12 diretores, dos quais 7 são homens e 5 são mulheres. O conselho administrativo quer montar um comitê especial de 5 membros. De quantas maneiras diferentes esse comitê pode ser formado, sabendo que ele deve conter, obrigatoriamente, pelo menos 4 mulheres?</div>
+            <div class="options-container">
+                <label class="option-label"><input type="radio" name="q11" value="a"> a) 35 maneiras.</label>
+                <label class="option-label"><input type="radio" name="q11" value="b"> b) 36 maneiras.</label>
+                <label class="option-label"><input type="radio" name="q11" value="c"> c) 42 maneiras.</label>
+                <label class="option-label"><input type="radio" name="q11" value="d"> d) 72 maneiras.</label>
+                <label class="option-label"><input type="radio" name="q11" value="e"> e) 792 maneiras.</label>
+            </div>
+        </div>
+
+        <!-- Q12 -->
+        <div class="question-card" data-correct="c">
+            <span class="difficulty-banner medium-banner">Nível Médio</span>
+            <div class="question-text">12. Um laboratório médico dispõe de 9 substâncias químicas puras. Para testar uma reação, um pesquisador deseja misturar quantidades iguais de 4 dessas substâncias em um recipiente. Sabendo que duas dessas substâncias (X e Y) reagem violentamente e explodem se misturadas, quantas misturas seguras (sem o risco de explosão) de 4 substâncias o pesquisador poderá realizar?</div>
+            <div class="options-container">
+                <label class="option-label"><input type="radio" name="q12" value="a"> a) 21 misturas.</label>
+                <label class="option-label"><input type="radio" name="q12" value="b"> b) 84 misturas.</label>
+                <label class="option-label"><input type="radio" name="q12" value="c"> c) 105 misturas.</label>
+                <label class="option-label"><input type="radio" name="q12" value="d"> d) 126 misturas.</label>
+                <label class="option-label"><input type="radio" name="q12" value="e"> e) 147 misturas.</label>
+            </div>
+        </div>
+
+        <!-- Q13 -->
+        <div class="question-card" data-correct="b">
+            <span class="difficulty-banner medium-banner">Nível Médio</span>
+            <div class="question-text">13. Uma linha férrea possui 10 estações ao longo do seu trajeto. Quantos tipos de bilhetes impressos diferentes a companhia ferroviária precisa confeccionar, sabendo que cada bilhete deve conter explicitamente a estação de partida e a estação de destino?</div>
+            <div class="options-container">
+                <label class="option-label"><input type="radio" name="q13" value="a"> a) 45 bilhetes.</label>
+                <label class="option-label"><input type="radio" name="q13" value="b"> b) 90 bilhetes.</label>
+                <label class="option-label"><input type="radio" name="q13" value="c"> c) 100 bilhetes.</label>
+                <label class="option-label"><input type="radio" name="q13" value="d"> d) 180 bilhetes.</label>
+                <label class="option-label"><input type="radio" name="q13" value="e"> e) 200 bilhetes.</label>
+            </div>
+        </div>
+
+        <!-- Q14 -->
+        <div class="question-card" data-correct="b">
+            <span class="difficulty-banner medium-banner">Nível Médio</span>
+            <div class="question-text">14. Um estudante de artes quer criar uma estampa com listas verticais coloridas. Ele possui tinta em 6 cores distintas e quer pintar um padrão com 3 faixas verticais de modo que faixas adjacentes nunca tenham a mesma cor. Quantas estampas tricolores diferentes ele consegue projetar?</div>
+            <div class="options-container">
+                <label class="option-label"><input type="radio" name="q14" value="a"> a) 120 estampas.</label>
+                <label class="option-label"><input type="radio" name="q14" value="b"> b) 150 estampas.</label>
+                <label class="option-label"><input type="radio" name="q14" value="c"> c) 180 estampas.</label>
+                <label class="option-label"><input type="radio" name="q14" value="d"> d) 216 estampas.</label>
+                <label class="option-label"><input type="radio" name="q14" value="e"> e) 720 estampas.</label>
+            </div>
+        </div>
+
+        <!-- NÍVEL DIFÍCIL -->
+        <!-- Q15 -->
+        <div class="question-card" data-correct="d">
+            <span class="difficulty-banner hard-banner">Nível Difícil</span>
+            <div class="question-text">15. Uma banca examinadora é formada por 5 professores escolhidos de um colegiado de 10 docentes. Entre os 10 docentes, dois deles, o Professor Carlos e o Professor André, possuem sérias divergências acadêmicas e declararam formalmente que não aceitam trabalhar juntos na mesma banca. Considerando essa restrição, quantas bancas examinadoras de 5 membros podem ser constituídas legalmente?</div>
+            <div class="options-container">
+                <label class="option-label"><input type="radio" name="q15" value="a"> a) 56 bancas.</label>
+                <label class="option-label"><input type="radio" name="q15" value="b"> b) 112 bancas.</label>
+                <label class="option-label"><input type="radio" name="q15" value="c"> c) 140 bancas.</label>
+                <label class="option-label"><input type="radio" name="q15" value="d"> d) 196 bancas.</label>
+                <label class="option-label"><input type="radio" name="q15" value="e"> e) 252 bancas.</label>
+            </div>
+        </div>
+
+        <!-- Q16 -->
+        <div class="question-card" data-correct="b">
+            <span class="difficulty-banner hard-banner">Nível Difícil</span>
+            <div class="question-text">16. Em um torneio internacional de xadrez, inscreveram-se 14 enxadristas, sendo 8 grandes mestres da Europa e 6 das Américas. Para a rodada de abertura, a organização deseja agendar simultaneamente 3 partidas distintas (cada uma envolvendo 2 jogadores). No entanto, por questões de direitos de transmissão televisiva, cada uma das 3 partidas selecionadas deve confrontar obrigatoriamente um jogador europeu contra um jogador americano. De quantas maneiras a rodada de abertura pode ser estruturada?</div>
+            <div class="options-container">
+                <label class="option-label"><input type="radio" name="q16" value="a"> a) 336 maneiras.</label>
+                <label class="option-label"><input type="radio" name="q16" value="b"> b) 1.120 maneiras.</label>
+                <label class="option-label"><input type="radio" name="q16" value="c"> c) 6.720 maneiras.</label>
+                <label class="option-label"><input type="radio" name="q16" value="d"> d) 20.160 maneiras.</label>
+                <label class="option-label"><input type="radio" name="q16" value="e"> e) 40.320 maneiras.</label>
+            </div>
+        </div>
+
+        <!-- Q17 -->
+        <div class="question-card" data-correct="c">
+            <span class="difficulty-banner hard-banner">Nível Difícil</span>
+            <div class="question-text">17. O conselho de uma comunidade terapêutica é formado por 7 psicólogos e 5 assistentes sociais. Uma força-tarefa de 6 membros precisa ser destacada para realizar um atendimento emergencial. Exige-se que este grupo de atendimento contenha uma maioria estrita de psicólogos em relação aos assistentes sociais. O número de maneiras que essa equipe pode ser escalada é:</div>
+            <div class="options-container">
+                <label class="option-label"><input type="radio" name="q17" value="a"> a) 462 maneiras.</label>
+                <label class="option-label"><input type="radio" name="q17" value="b"> b) 581 maneiras.</label>
+                <label class="option-label"><input type="radio" name="q17" value="c"> c) 637 maneiras.</label>
+                <label class="option-label"><input type="radio" name="q17" value="d"> d) 792 maneiras.</label>
+                <label class="option-label"><input type="radio" name="q17" value="e"> e) 924 maneiras.</label>
+            </div>
+        </div>
+
+        <!-- Q18 -->
+        <div class="question-card" data-correct="b">
+            <span class="difficulty-banner hard-banner">Nível Difícil</span>
+            <div class="question-text">18. Um polígono convexo possui exatamente 54 diagonais. Com base unicamente nessa informação geométrica, determine quantos triângulos distintos podem ser formados utilizando como vértices apenas os próprios nós (vértices) desse polígono.</div>
+            <div class="options-container">
+                <label class="option-label"><input type="radio" name="q18" value="a"> a) 120 triângulos.</label>
+                <label class="option-label"><input type="radio" name="q18" value="b"> b) 220 triângulos.</label>
+                <label class="option-label"><input type="radio" name="q18" value="c"> c) 286 triângulos.</label>
+                <label class="option-label"><input type="radio" name="q18" value="d"> d) 364 triângulos.</label>
+                <label class="option-label"><input type="radio" name="q18" value="e"> e) 720 triângulos.</label>
+            </div>
+        </div>
+
+        <!-- Q19 -->
+        <div class="question-card" data-correct="a">
+            <span class="difficulty-banner hard-banner">Nível Difícil</span>
+            <div class="question-text">19. Quantos números inteiros, positivos, ímpares e formados por 4 algarismos estritamente distintos podem ser estruturados utilizando-se os algarismos do sistema de numeração decimal standard <span class="math">{0, 1, 2, 3, 4, 5, 6, 7, 8, 9}</span>?</div>
+            <div class="options-container">
+                <label class="option-label"><input type="radio" name="q19" value="a"> a) 2240 números.</label>
+                <label class="option-label"><input type="radio" name="q19" value="b"> b) 2520 números.</label>
+                <label class="option-label"><input type="radio" name="q19" value="c"> c) 2800 números.</label>
+                <label class="option-label"><input type="radio" name="q19" value="d"> d) 3200 números.</label>
+                <label class="option-label"><input type="radio" name="q19" value="e"> e) 4536 números.</label>
+            </div>
+        </div>
+
+        <!-- Q20 -->
+        <div class="question-card" data-correct="c">
+            <span class="difficulty-banner hard-banner">Nível Difícil</span>
+            <div class="question-text">20. Um juiz de direito dispõe de um bloco com 10 processos criminais pendentes de julgamento, dos quais 4 envolvem crimes de responsabilidade fiscal e 6 tratam de crimes ambientais. Ele deseja selecionar ordenadamente uma sequência de 5 processos para pautar na sessão de julgamento de amanhã. Contudo, ele determinou que a pauta não pode iniciar com um processo de crime ambiental e também não pode conter mais do que 2 processos de responsabilidade fiscal no total. De quantas maneiras diferentes o magistrado pode estruturar essa pauta de julgamento?</div>
+            <div class="options-container">
+                <label class="option-label"><input type="radio" name="q20" value="a"> a) 2.160 maneiras.</label>
+                <label class="option-label"><input type="radio" name="q20" value="b"> b) 4.320 maneiras.</label>
+                <label class="option-label"><input type="radio" name="q20" value="c"> c) 8.640 maneiras.</label>
+                <label class="option-label"><input type="radio" name="q20" value="d"> d) 12.960 maneiras.</label>
+                <label class="option-label"><input type="radio" name="q20" value="e"> e) 15.120 maneiras.</label>
+            </div>
+        </div>
+
+        <div class="actions-section">
+            <button type="button" id="submit-btn" class="btn">Enviar e Corrigir Respostas</button>
+        </div>
+    </form>
+
+    <div id="result-card">
+        <h2>Resultado do Seu Desempenho</h2>
+        <div class="score-display" id="score-text">0 / 20</div>
+        <div class="feedback-text" id="feedback-msg">Carregando feedback...</div>
+    </div>
+</div>
+
+<script>
+    // Gerenciar mudança visual ao selecionar uma opção
+    document.querySelectorAll('.option-label input[type="radio"]').forEach(radio => {
+        radio.addEventListener('change', function() {
+            // Remove a classe 'selected' de todos os irmãos no mesmo container
+            const container = this.closest('.options-container');
+            container.querySelectorAll('.option-label').forEach(label => {
+                label.classList.remove('selected');
             });
-            if (radio.checked && !radio.disabled) {
-                radio.parentElement.classList.add('selected-option');
-            }
-        }
+            // Adiciona a classe ao label atual
+            this.closest('.option-label').classList.add('selected');
+        });
+    });
 
-        let totalAnswered = 0;
-        let totalCorrect = 0;
+    // Validar e processar respostas do Quiz
+    document.getElementById('submit-btn').addEventListener('click', function() {
+        const cards = document.querySelectorAll('.question-card');
+        let correctCount = 0;
+        let answeredCount = 0;
 
-        function checkAnswer(qId, correctIdx) {
-            const options = document.getElementsByName('q' + qId);
-            let selectedIdx = -1;
-            for (let i = 0; i < options.length; i++) {
-                if (options[i].checked) {
-                    selectedIdx = parseInt(options[i].value);
-                    break;
+        // Limpar validações anteriores
+        document.querySelectorAll('.option-label').forEach(label => {
+            label.classList.remove('correct-answer', 'incorrect-answer');
+        });
+
+        cards.forEach((card, index) => {
+            const correctAnswer = card.getAttribute('data-correct');
+            const selectedRadio = card.querySelector('input[type="radio"]:checked');
+
+            if (selectedRadio) {
+                answeredCount++;
+                const selectedValue = selectedRadio.value;
+
+                if (selectedValue === correctAnswer) {
+                    correctCount++;
+                    selectedRadio.closest('.option-label').classList.add('correct-answer');
+                } else {
+                    selectedRadio.closest('.option-label').classList.add('incorrect-answer');
+                    // Mostrar também qual era a correta para fins didáticos
+                    card.querySelectorAll('.option-label').forEach(label => {
+                        if (label.querySelector('input').value === correctAnswer) {
+                            label.classList.add('correct-answer');
+                        }
+                    });
                 }
-            }
-            
-            if (selectedIdx === -1) {
-                alert('Por favor, selecione uma alternativa antes de verificar a resposta!');
-                return;
-            }
-
-            // Desabilita opções e adiciona classes visuais de correção
-            for (let i = 0; i < options.length; i++) {
-                options[i].disabled = true;
-                const label = options[i].parentElement;
-                label.classList.remove('selected-option');
-                
-                if (i === correctIdx) {
-                    label.classList.add('correct-option');
-                } else if (i === selectedIdx) {
-                    label.classList.add('incorrect-option');
-                }
-            }
-
-            // Esconde botão e mostra explicação
-            document.getElementById('btn-' + qId).style.display = 'none';
-            document.getElementById('explanation-' + qId).style.display = 'block';
-
-            // Atualiza placar
-            totalAnswered++;
-            if (selectedIdx === correctIdx) {
-                totalCorrect++;
-            }
-            
-            document.getElementById('score-answered').innerText = totalAnswered;
-            document.getElementById('score-correct').innerText = totalCorrect;
-
-            // Se respondeu todas, mostra o resumo final
-            if (totalAnswered === 20) {
-                showFinalSummary();
-            }
-        }
-
-        function showFinalSummary() {
-            const summaryDiv = document.getElementById('final-summary');
-            summaryDiv.style.display = 'block';
-            let msg = "";
-            
-            if (totalCorrect >= 18) {
-                msg = "Excelente aproveitamento! (" + totalCorrect + "/20). Você assimilou perfeitamente os conceitos e está com ótima preparação para os concursos!";
-            } else if (totalCorrect >= 14) {
-                msg = "Muito bom desempenho! (" + totalCorrect + "/20). Você entendeu muito bem os princípios e está no caminho certo. Continue praticando!";
-            } else if (totalCorrect >= 10) {
-                msg = "Bom resultado! (" + totalCorrect + "/20). Você conseguiu acertar metade ou mais das questões. Vale a pena revisar as resoluções com calma.";
             } else {
-                msg = "Você concluiu o simulado! (" + totalCorrect + "/20). A análise combinatória exige paciência e treino. Reveja as dicas explicativas para fixar o raciocínio.";
+                // Se não respondeu, destaca a alternativa que era a correta
+                card.querySelectorAll('.option-label').forEach(label => {
+                    if (label.querySelector('input').value === correctAnswer) {
+                        label.classList.add('correct-answer');
+                    }
+                });
             }
-            
-            document.getElementById('summary-text').innerText = msg;
-            
-            // Rola suavemente até o resumo final
-            summaryDiv.scrollIntoView({ behavior: 'smooth' });
+        });
+
+        // Exibir painel de resultados
+        const scoreText = document.getElementById('score-text');
+        const feedbackMsg = document.getElementById('feedback-msg');
+        const resultCard = document.getElementById('result-card');
+
+        scoreText.innerText = correctCount + " de " + cards.length + " acertos";
+        
+        let percentage = (correctCount / cards.length) * 100;
+        let msg = "";
+
+        if (percentage === 100) {
+            msg = "Excelente! Desempenho perfeito. Você dominou completamente os conceitos de Arranjos e Combinações!";
+        } else if (percentage >= 80) {
+            msg = "Parabéns! Ótimo aproveitamento técnico. Você possui sólida compreensão em análise combinatória.";
+        } else if (percentage >= 50) {
+            msg = "Bom trabalho, mas ainda há pontos a revisar. Reveja as questões sinalizadas em vermelho e refaça os cálculos.";
+        } else {
+            msg = "Atenção: É necessário revisar os fundamentos teóricos de Arranjo e Combinação. Procure o professor para sanar suas dúvidas.";
         }
-    </script>
+
+        if(answeredCount < cards.length) {
+            msg += " (Nota: Você deixou " + (cards.length - answeredCount) + " questão(ões) sem responder).";
+        }
+
+        feedbackMsg.innerText = msg;
+        resultCard.style.display = "block";
+
+        // Scroll suave até o resultado
+        resultCard.scrollIntoView({ behavior: 'smooth' });
+    });
+</script>
+
 </body>
 </html>
